@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <title>Beetle Master Pro</title>
+    <style>
+        body { background: #1a2a1a; color: #f0f0f0; font-family: sans-serif; text-align: center; margin: 0; padding: 10px; }
+        #app { max-width: 500px; margin: auto; background: #2d4a2d; padding: 20px; border-radius: 15px; border: 3px solid #4a7a4a; }
+        .card { background: #3d6a3d; padding: 10px; margin: 5px; border-radius: 8px; cursor: pointer; border: 2px solid transparent; }
+        .card.selected { border-color: #f1c40f; }
+        select { background: #1a2a1a; color: white; padding: 5px; margin: 5px; border: 1px solid #f1c40f; }
+        .btn { background: #f1c40f; border: none; padding: 10px 20px; cursor: pointer; font-weight: bold; border-radius: 5px; margin: 10px; }
+        .log { height: 80px; overflow-y: auto; background: #1a2a1a; padding: 10px; font-size: 14px; text-align: left; }
+    </style>
+</head>
+<body>
+
+<div id="app">
+    <h2>🌲 ムシキング・プロ仕様</h2>
+    
+    <div id="setup-screen">
+        <h3>1. ムシを選ぶ (サイズで強さが違う)</h3>
+        <div id="insect-list"></div>
+        <h3>2. 技をセットする</h3>
+        <select id="skill0"></select><select id="skill1"></select><select id="skill2"></select>
+        <br><button class="btn" onclick="startBattle()">バトル開始</button>
+    </div>
+
+    <div id="battle-screen" style="display:none;">
+        <h3 id="battle-title">VS 野生のカブト</h3>
+        <div class="log" id="log">バトル準備完了！</div>
+        <button class="btn" onclick="battle(0)">✊</button>
+        <button class="btn" onclick="battle(1)">✌️</button>
+        <button class="btn" onclick="battle(2)">✋</button>
+    </div>
+</div>
+
+<script>
+    const allInsects = [
+        { name: "小型カブト", size: "小", hp: 80, atk: 15 },
+        { name: "中型カブト", size: "中", hp: 120, atk: 25 },
+        { name: "大型カブト", size: "大", hp: 180, atk: 40 },
+        { name: "小型クワガタ", size: "小", hp: 70, atk: 20 },
+        { name: "中型クワガタ", size: "中", hp: 110, atk: 30 },
+        { name: "大型クワガタ", size: "大", hp: 160, atk: 50 }
+    ];
+
+    const skills = [
+        { name: "ヘビープレス", dmg: 40 }, { name: "ツノ投げ", dmg: 30 }, 
+        { name: "シザースピン", dmg: 35 }, { name: "毒針", dmg: 60 }
+    ];
+
+    let myIns = allInsects[0];
+
+    // 初期表示
+    function init() {
+        const list = document.getElementById('insect-list');
+        allInsects.forEach((ins, i) => {
+            const div = document.createElement('div');
+            div.className = 'card';
+            div.innerHTML = `${ins.name} (${ins.size}) - HP:${ins.hp}`;
+            div.onclick = () => { myIns = ins; document.querySelectorAll('.card').forEach(c=>c.classList.remove('selected')); div.classList.add('selected'); };
+            list.appendChild(div);
+        });
+        
+        [0,1,2].forEach(i => {
+            const sel = document.getElementById('skill'+i);
+            skills.forEach(s => sel.innerHTML += `<option value="${s.dmg}">${s.name}</option>`);
+        });
+    }
+
+    function startBattle() {
+        document.getElementById('setup-screen').style.display = 'none';
+        document.getElementById('battle-screen').style.display = 'block';
+    }
+
+    function battle(move) {
+        const log = document.getElementById('log');
+        const pDmg = parseInt(document.getElementById('skill'+move).value);
+        log.innerHTML = `あなたの攻撃！ ${pDmg}ダメージ！<br>` + log.innerHTML;
+        if(Math.random() > 0.5) log.innerHTML = "🏆 勝利！<br>" + log.innerHTML;
+    }
+
+    init();
+</script>
+</body>
+</html>
